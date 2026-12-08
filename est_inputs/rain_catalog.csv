@@ -1,0 +1,32 @@
+name,label,family,joint,eligible
+rmax06,"Peak 6h rainfall over the region-month (mm, unweighted)",rmax,FALSE,TRUE
+rmax24,"Peak 24h rainfall over the region-month (mm, unweighted)",rmax,FALSE,TRUE
+rmax72,"Peak 72h rainfall over the region-month (mm, unweighted)",rmax,FALSE,TRUE
+int_AREA,"Area-weighted mean of the 24h maximum (mm, unconditional level)",int,FALSE,TRUE
+int_AREA_fl,"Flood-Weighted Area-weighted mean of the 24h maximum (mm, unconditional level)",int,FALSE,TRUE
+int_POP,"Population-weighted mean of the 24h maximum (mm, unconditional level)",int,FALSE,TRUE
+int_POP_fl,"Flood-Weighted Population-weighted mean of the 24h maximum (mm, unconditional level)",int,FALSE,TRUE
+int_HUB,"Hub-Proximity-weighted mean of the 24h maximum (mm, unconditional level)",int,FALSE,TRUE
+int_HUB_fl,"Flood-Weighted Hub-Proximity-weighted mean of the 24h maximum (mm, unconditional level)",int,FALSE,TRUE
+frac_AREA,Share of regional area with 24h rainfall above 200 mm (extent),frac,FALSE,TRUE
+frac_AREA_fl,Share of regional flood-weighted area with 24h rainfall above 200 mm (extent),frac,FALSE,TRUE
+frac_POP,Share of regional population with 24h rainfall above 200 mm (extent),frac,FALSE,TRUE
+frac_POP_fl,Share of regional flood-weighted population with 24h rainfall above 200 mm (extent),frac,FALSE,TRUE
+frac_HUB,Share of regional hub-proximity with 24h rainfall above 200 mm (extent),frac,FALSE,TRUE
+frac_HUB_fl,Share of regional flood-weighted hub-proximity with 24h rainfall above 200 mm (extent),frac,FALSE,TRUE
+exc_AREA,"Area-weighted rainfall excess above 200 mm (mm, extent x intensity)",exc,FALSE,TRUE
+exc_AREA_fl,"Flood-Weighted Area-weighted rainfall excess above 200 mm (mm, extent x intensity)",exc,FALSE,TRUE
+exc_POP,"Population-weighted rainfall excess above 200 mm (mm, extent x intensity)",exc,FALSE,TRUE
+exc_POP_fl,"Flood-Weighted Population-weighted rainfall excess above 200 mm (mm, extent x intensity)",exc,FALSE,TRUE
+exc_HUB,"Hub-Proximity-weighted rainfall excess above 200 mm (mm, extent x intensity)",exc,FALSE,TRUE
+exc_HUB_fl,"Flood-Weighted Hub-Proximity-weighted rainfall excess above 200 mm (mm, extent x intensity)",exc,FALSE,TRUE
+accum_AREA,"Area-weighted TC rainfall accumulated over the month (mm, no threshold)",accum,FALSE,TRUE
+accum_AREA_fl,"Flood-Weighted Area-weighted TC rainfall accumulated over the month (mm, no threshold)",accum,FALSE,TRUE
+accum_POP,"Population-weighted TC rainfall accumulated over the month (mm, no threshold)",accum,FALSE,TRUE
+accum_POP_fl,"Flood-Weighted Population-weighted TC rainfall accumulated over the month (mm, no threshold)",accum,FALSE,TRUE
+accum_HUB,"Hub-Proximity-weighted TC rainfall accumulated over the month (mm, no threshold)",accum,FALSE,TRUE
+accum_HUB_fl,"Flood-Weighted Hub-Proximity-weighted TC rainfall accumulated over the month (mm, no threshold)",accum,FALSE,TRUE
+cat_moderate,Region-month 24h maximum classed moderate (dummy),cat,TRUE,TRUE
+cat_heavy,Region-month 24h maximum classed heavy (dummy),cat,TRUE,TRUE
+cat_intense,Region-month 24h maximum classed intense (dummy),cat,TRUE,TRUE
+cat_torrential,Region-month 24h maximum classed torrential (dummy),cat,TRUE,TRUE

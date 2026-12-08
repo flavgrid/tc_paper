@@ -1,0 +1,11 @@
+# data and outputs are rebuilt by the scripts (see README)
+data/
+output/
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+# credentials used by the IMERG download
+_netrc
+.netrc
+urs_cookies.txt

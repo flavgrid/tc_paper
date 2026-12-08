@@ -1,0 +1,20 @@
+name,label,family,joint,eligible
+wind_max,"Peak wind speed over the region-month (m/s, unweighted)",wind_max,FALSE,TRUE
+pdi_max,"Power dissipation index at the peak cell (cubic hinge, normalised by THR)",pdi_max,FALSE,FALSE
+edi_max,Duration-integrated wind exposure at the peak cell,edi_max,FALSE,FALSE
+frac_AREA,Share of regional area above 17.5 m/s (extent),frac,FALSE,TRUE
+frac_POP,Share of regional population above 17.5 m/s (extent),frac,FALSE,TRUE
+frac_HUB,Share of regional hub-proximity above 17.5 m/s (extent),frac,FALSE,TRUE
+exc_AREA,"Area-weighted wind excess above 17.5 m/s (m/s, extent x intensity)",exc,FALSE,TRUE
+exc_POP,"Population-weighted wind excess above 17.5 m/s (m/s, extent x intensity)",exc,FALSE,TRUE
+exc_HUB,"Hub-Proximity-weighted wind excess above 17.5 m/s (m/s, extent x intensity)",exc,FALSE,TRUE
+n_TS,Number of TS-class storms touching the region this month,n,FALSE,TRUE
+n_STS,Number of STS-class storms touching the region this month,n,FALSE,TRUE
+n_TY,Number of TY-class storms touching the region this month,n,FALSE,TRUE
+n_STY,Number of STY-class storms touching the region this month,n,FALSE,TRUE
+n_storms,Number of storms whose footprint reached the region,nstorm,FALSE,TRUE
+n_hit,Number of storms reaching 17.5 m/s in the region,nstorm,FALSE,TRUE
+cat_TS,Worst storm of the region-month classed TS (dummy),cat,TRUE,TRUE
+cat_STS,Worst storm of the region-month classed STS (dummy),cat,TRUE,TRUE
+cat_TY,Worst storm of the region-month classed TY (dummy),cat,TRUE,TRUE
+cat_STY,Worst storm of the region-month classed STY (dummy),cat,TRUE,TRUE

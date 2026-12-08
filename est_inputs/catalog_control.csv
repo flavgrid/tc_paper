@@ -1,0 +1,42 @@
+name,label,family,joint,eligible
+accum_tot_AREA,"Area-weighted total rainfall over the month (mm, all sources)",accum_tot,FALSE,TRUE
+accum_tot_AREA_fl,"Flood-Weighted Area-weighted total rainfall over the month (mm, all sources)",accum_tot,FALSE,TRUE
+accum_tot_POP,"Population-weighted total rainfall over the month (mm, all sources)",accum_tot,FALSE,TRUE
+accum_tot_POP_fl,"Flood-Weighted Population-weighted total rainfall over the month (mm, all sources)",accum_tot,FALSE,TRUE
+accum_tot_HUB,"Hub-Proximity-weighted total rainfall over the month (mm, all sources)",accum_tot,FALSE,TRUE
+accum_tot_HUB_fl,"Flood-Weighted Hub-Proximity-weighted total rainfall over the month (mm, all sources)",accum_tot,FALSE,TRUE
+accum_ntc_AREA,"Area-weighted non-TC rainfall (total minus TC-attributed, mm)",accum_ntc,FALSE,TRUE
+accum_ntc_AREA_fl,"Flood-Weighted Area-weighted non-TC rainfall (total minus TC-attributed, mm)",accum_ntc,FALSE,TRUE
+accum_ntc_POP,"Population-weighted non-TC rainfall (total minus TC-attributed, mm)",accum_ntc,FALSE,TRUE
+accum_ntc_POP_fl,"Flood-Weighted Population-weighted non-TC rainfall (total minus TC-attributed, mm)",accum_ntc,FALSE,TRUE
+accum_ntc_HUB,"Hub-Proximity-weighted non-TC rainfall (total minus TC-attributed, mm)",accum_ntc,FALSE,TRUE
+accum_ntc_HUB_fl,"Flood-Weighted Hub-Proximity-weighted non-TC rainfall (total minus TC-attributed, mm)",accum_ntc,FALSE,TRUE
+enso_ARMM,"Detrended Nino 3.4 anomaly (6-month mean), slope for ARMM",enso,TRUE,TRUE
+enso_Bicol.Region,"Detrended Nino 3.4 anomaly (6-month mean), slope for Bicol Region",enso,TRUE,TRUE
+enso_Cagayan.Valley,"Detrended Nino 3.4 anomaly (6-month mean), slope for Cagayan Valley",enso,TRUE,TRUE
+enso_Calabarzon,"Detrended Nino 3.4 anomaly (6-month mean), slope for Calabarzon",enso,TRUE,TRUE
+enso_CAR,"Detrended Nino 3.4 anomaly (6-month mean), slope for CAR",enso,TRUE,TRUE
+enso_Caraga,"Detrended Nino 3.4 anomaly (6-month mean), slope for Caraga",enso,TRUE,TRUE
+enso_Central.Luzon,"Detrended Nino 3.4 anomaly (6-month mean), slope for Central Luzon",enso,TRUE,TRUE
+enso_Central.Visayas,"Detrended Nino 3.4 anomaly (6-month mean), slope for Central Visayas",enso,TRUE,TRUE
+enso_Davao.Region,"Detrended Nino 3.4 anomaly (6-month mean), slope for Davao Region",enso,TRUE,TRUE
+enso_Eastern.Visayas,"Detrended Nino 3.4 anomaly (6-month mean), slope for Eastern Visayas",enso,TRUE,TRUE
+enso_Ilocos.Region,"Detrended Nino 3.4 anomaly (6-month mean), slope for Ilocos Region",enso,TRUE,TRUE
+enso_Mimaropa,"Detrended Nino 3.4 anomaly (6-month mean), slope for Mimaropa",enso,TRUE,TRUE
+enso_NCR,"Detrended Nino 3.4 anomaly (6-month mean), slope for NCR",enso,TRUE,TRUE
+enso_Northern.Mindanao,"Detrended Nino 3.4 anomaly (6-month mean), slope for Northern Mindanao",enso,TRUE,TRUE
+enso_Soccsksargen,"Detrended Nino 3.4 anomaly (6-month mean), slope for Soccsksargen",enso,TRUE,TRUE
+enso_Western.Visayas,"Detrended Nino 3.4 anomaly (6-month mean), slope for Western Visayas",enso,TRUE,TRUE
+enso_Zamboanga.Peninsula,"Detrended Nino 3.4 anomaly (6-month mean), slope for Zamboanga Peninsula",enso,TRUE,TRUE
+nb_calm,Count of  Events < 60mm/24h  excluding NCR,nb,FALSE,TRUE
+nb_tdts,Count of  Events 60mm/24h < x < 180mm/24h excluding NCR,nb,FALSE,TRUE
+nb_ssty,Count of  Events < 180mm/24h excluding NCR,nb,FALSE,TRUE
+any_calm,Bins of  Events < 60mm/24h  excluding NCR,bin,FALSE,TRUE
+any_tdts,Bins of  Events 60mm/24h < x < 180mm/24h excluding NCR,bin,FALSE,TRUE
+any_ssty,Bins of  Events < 180mm/24h excluding NCR,bin,FALSE,TRUE
+nb_light,Count of  Events < 60mm/24h  excluding NCR,nb,FALSE,TRUE
+nb_moderate,Count of  Events 60mm/24h < x < 180mm/24h excluding NCR,nb,FALSE,TRUE
+nb_heavy,Count of  Events < 180mm/24h excluding NCR,nb,FALSE,TRUE
+any_light,Bins of  Events < 60mm/24h  excluding NCR,bin,FALSE,TRUE
+any_moderate,Bins of  Events 60mm/24h < x < 180mm/24h excluding NCR,bin,FALSE,TRUE
+any_heavy,Bins of  Events < 180mm/24h excluding NCR,bin,FALSE,TRUE
