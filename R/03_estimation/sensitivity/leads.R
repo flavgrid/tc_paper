@@ -2,8 +2,9 @@
 # leads.R : sensitivity, leads of the shocks (pre-shock coefficients)
 # ----------------------------------------------------------------------------
 # Baseline regression of hdl_est.R plus leads 1..3 of the 8 shocks.
-#   1. data       (this part)
-#   2. regressions and saved results   (next step)
+#   1. data
+#   2. baseline regression (saved)
+#   3. regression with leads   (next step)
 # Run from the repository root.
 # ============================================================================
 
@@ -63,3 +64,19 @@ for (v in shocks) for (l in 1:FL)
 X <- paste0(rep(shocks, each = P + 1), "_l", 0:P)    # shock lags  (w1_l0, ..., r4_l12)
 C <- paste0("c1_l", 0:P)                             # control lags
 LD <- paste0(rep(shocks, each = FL), "_f", 1:FL)     # shock leads (w1_f1, ..., r4_f3)
+
+# ============================================================================
+# 2. BASELINE REGRESSION (same as hdl_est.R, no leads)
+# ----------------------------------------------------------------------------
+# y = 12 lags of the 8 shocks + 12 lags of non-TC rain
+#     | region + date + region x calendar month FE, Driscoll-Kraay SE
+# ============================================================================
+FE <- "region_id + date_id + region_id^month"
+
+fml_base_y1 <- as.formula(paste("y1 ~", paste(c(X, C), collapse = " + "), "|", FE))
+fml_base_y2 <- as.formula(paste("y2 ~", paste(c(X, C), collapse = " + "), "|", FE))
+
+est_base_y1 <- feols(fml_base_y1, data = data, panel.id = ~ region_id + date_id, vcov = "DK")
+est_base_y2 <- feols(fml_base_y2, data = data, panel.id = ~ region_id + date_id, vcov = "DK")
+
+saveRDS(list(y1 = est_base_y1, y2 = est_base_y2), file.path(OUT_DIR, "est_baseline.RDS"))
