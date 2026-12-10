@@ -5,7 +5,7 @@
 #   1. data
 #   2. baseline regression (saved)
 #   3. residual diagnostics (CD, Wooldridge)
-#   4. alternative standard errors   (next step)
+#   4. alternative standard errors (DK lags, WCR bootstrap by region)
 # Run from the repository root.
 # ============================================================================
 
@@ -124,3 +124,87 @@ for (o in c("y1", "y2")) {
 }
 print(diag_resid)
 write.csv(diag_resid, file.path(OUT_DIR, "diag_residuals.csv"), row.names = FALSE)
+
+# ============================================================================
+# 4. ALTERNATIVE STANDARD ERRORS for the cumulative effects at h = H
+# ----------------------------------------------------------------------------
+# Same coefficients; only the variance changes.
+#   a. Driscoll-Kraay with lags 3, 6, 12 (baseline: fixest default lag)
+#   b. cluster by region, with a wild cluster restricted (WCR) bootstrap:
+#      17 clusters, so the usual cluster SE over-rejects. WCR imposes the
+#      null (effect = 0), resamples the restricted residuals by region with
+#      Webb weights, and compares the observed t with the bootstrap t's.
+# ============================================================================
+H      <- 3
+B_WCR  <- 9999
+set.seed(20261210)
+
+se_tab <- NULL
+for (o in c("y1", "y2")) {
+  est <- if (o == "y1") est_base_y1 else est_base_y2
+  b   <- coef(est)
+
+  # -- a. DK with other lags ---------------------------------------------------
+  V_dk   <- vcov(est)                       # baseline (fixest default lag)
+  V_dk3  <- vcov(est, vcov = DK(3))
+  V_dk6  <- vcov(est, vcov = DK(6))
+  V_dk12 <- vcov(est, vcov = DK(12))
+
+  # -- b. demeaned data for the bootstrap (FWL: same coefficients as feols) ----
+  dd <- data[obs(est)]
+  fe <- dd[, .(region_id, date_id, rm = paste(region_id, month))]
+  D  <- demean(as.matrix(dd[, c(o, X, C), with = FALSE]), f = fe)
+  yt <- D[, 1]
+  Xt <- D[, -1]
+  g  <- dd$region_id
+  nG <- length(unique(g)); nN <- nrow(Xt); nK <- ncol(Xt)
+  XtXi <- solve(crossprod(Xt))
+  bt   <- drop(XtXi %*% crossprod(Xt, yt))                 # equals coef(est)
+  stopifnot(max(abs(bt - b[colnames(Xt)])) < 1e-8)        # FWL check
+  ut   <- yt - drop(Xt %*% bt)
+  ssc  <- nG / (nG - 1) * (nN - 1) / (nN - nK)             # CR1 small-sample factor
+  XgX  <- lapply(split(seq_len(nN), g), function(i) crossprod(Xt[i, , drop = FALSE]))
+  webb <- c(-sqrt(1.5), -1, -sqrt(0.5), sqrt(0.5), 1, sqrt(1.5))
+  v    <- matrix(sample(webb, nG * B_WCR, replace = TRUE), nG, B_WCR)   # one weight per region and draw
+
+  for (s in shocks) {
+    r  <- as.numeric(names(b) %in% paste0(s, "_l", 0:H))   # selects beta_0 + ... + beta_H
+    ce <- sum(r * b)
+
+    # DK standard errors of the cumulative effect
+    se_dk   <- sqrt(drop(r %*% V_dk   %*% r))
+    se_dk3  <- sqrt(drop(r %*% V_dk3  %*% r))
+    se_dk6  <- sqrt(drop(r %*% V_dk6  %*% r))
+    se_dk12 <- sqrt(drop(r %*% V_dk12 %*% r))
+
+    # cluster by region (CR1) and its t-test with G - 1 df
+    a      <- drop(XtXi %*% r)
+    S      <- rowsum(Xt * ut, g)                            # G x K cluster scores
+    se_cr1 <- sqrt(ssc * sum(drop(S %*% a)^2))
+    t_obs  <- ce / se_cr1
+
+    # WCR: restricted estimate (r'b = 0), its residuals, bootstrap t's
+    bR  <- bt - a * ce / sum(r * a)
+    uR  <- yt - drop(Xt %*% bR)
+    SR  <- rowsum(Xt * uR, g)
+    sR  <- drop(SR %*% a)                                   # G: a' X_g' uR_g
+    M   <- t(sapply(XgX, function(m) drop(a %*% m)))        # G x K: a' X_g' X_g
+    db  <- XtXi %*% crossprod(SR, v)                        # K x B: b* - bR
+    sc  <- sR * v - M %*% db                                # G x B bootstrap cluster scores
+    t_b <- drop(r %*% db) / sqrt(ssc * colSums(sc^2))
+    p_wcr <- mean(abs(t_b) >= abs(t_obs))
+
+    se_tab <- rbind(se_tab, data.frame(
+      outcome = o, shock = s, h = H, est = ce,
+      se_dk = se_dk, se_dk3 = se_dk3, se_dk6 = se_dk6, se_dk12 = se_dk12,
+      p_dk  = 2 * pnorm(-abs(ce / se_dk)),
+      p_dk3 = 2 * pnorm(-abs(ce / se_dk3)),
+      p_dk6 = 2 * pnorm(-abs(ce / se_dk6)),
+      p_dk12 = 2 * pnorm(-abs(ce / se_dk12)),
+      se_cr1 = se_cr1,
+      p_cr1  = 2 * pt(-abs(t_obs), df = nG - 1),
+      p_wcr  = p_wcr))
+  }
+}
+print(se_tab, digits = 3)
+write.csv(se_tab, file.path(OUT_DIR, "se_alternatives.csv"), row.names = FALSE)
