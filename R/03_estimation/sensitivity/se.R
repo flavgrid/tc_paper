@@ -82,8 +82,11 @@ saveRDS(list(y1 = est_base_y1, y2 = est_base_y2), file.path(OUT_DIR, "est_baseli
 # 3. RESIDUAL DIAGNOSTICS (optional, for a referee)
 # ----------------------------------------------------------------------------
 # Pesaran CD : cross-regional correlation of the residuals (H0: none).
-#              Date FE already remove the average correlation, so also look
-#              at the mean absolute pairwise correlation (local correlation).
+#              Caveat: with date FE the residuals sum to zero across regions
+#              each month, so the mean correlation is pushed to -1/(N-1) and
+#              CD is mechanically negative (Juodis and Reese 2022). Compare
+#              mean_rho with rho_fe = -1/(N-1), and mean_abs_rho with
+#              abs_rho_iid = sqrt(2/(pi T)), its value under independence.
 # Wooldridge : serial correlation in FE residuals. Regress e_it on e_i,t-1;
 #              under H0 the coefficient is -1/(T-1) (Wooldridge 2010, 10.5.4).
 #              SE clustered by region.
@@ -113,7 +116,9 @@ for (o in c("y1", "y2")) {
     cd_stat      = CD,
     cd_p         = 2 * pnorm(-abs(CD)),
     mean_rho     = mean(rho),
+    rho_fe       = -1 / (nN - 1),
     mean_abs_rho = mean(abs(rho)),
+    abs_rho_iid  = sqrt(2 / (pi * nT)),
     ar1_coef     = coef(ar)[["e_lag"]],
     ar1_p        = 2 * pt(-abs(t_w), df = nN - 1)))
 }
