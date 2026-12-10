@@ -4,7 +4,8 @@
 # Same coefficients as hdl_est.R; only the variance estimator changes.
 #   1. data
 #   2. baseline regression (saved)
-#   3. alternative standard errors   (next step)
+#   3. residual diagnostics (CD, Wooldridge)
+#   4. alternative standard errors   (next step)
 # Run from the repository root.
 # ============================================================================
 
@@ -76,3 +77,45 @@ est_base_y1 <- feols(fml_base_y1, data = data, panel.id = ~ region_id + date_id,
 est_base_y2 <- feols(fml_base_y2, data = data, panel.id = ~ region_id + date_id, vcov = "DK")
 
 saveRDS(list(y1 = est_base_y1, y2 = est_base_y2), file.path(OUT_DIR, "est_baseline.RDS"))
+
+# ============================================================================
+# 3. RESIDUAL DIAGNOSTICS (optional, for a referee)
+# ----------------------------------------------------------------------------
+# Pesaran CD : cross-regional correlation of the residuals (H0: none).
+#              Date FE already remove the average correlation, so also look
+#              at the mean absolute pairwise correlation (local correlation).
+# Wooldridge : serial correlation in FE residuals. Regress e_it on e_i,t-1;
+#              under H0 the coefficient is -1/(T-1) (Wooldridge 2010, 10.5.4).
+#              SE clustered by region.
+# ============================================================================
+diag_resid <- NULL
+for (o in c("y1", "y2")) {
+  est <- if (o == "y1") est_base_y1 else est_base_y2
+  res <- data.table(region_id = data$region_id[obs(est)],
+                    date_id   = data$date_id[obs(est)],
+                    e         = resid(est))
+
+  # -- Pesaran CD: T x N matrix of residuals, pairwise correlations
+  E   <- as.matrix(dcast(res, date_id ~ region_id, value.var = "e")[, -1])
+  nT  <- nrow(E); nN <- ncol(E)
+  rho <- cor(E)[upper.tri(diag(nN))]
+  CD  <- sqrt(2 * nT / (nN * (nN - 1))) * sum(rho)
+
+  # -- Wooldridge: e_it on e_i,t-1, H0 coefficient = -1/(T-1)
+  setorder(res, region_id, date_id)
+  res[, e_lag := shift(e, 1), by = region_id]
+  ar  <- feols(e ~ e_lag, data = res, vcov = ~ region_id)
+  b0  <- -1 / (nT - 1)
+  t_w <- (coef(ar)[["e_lag"]] - b0) / se(ar)[["e_lag"]]
+
+  diag_resid <- rbind(diag_resid, data.frame(
+    outcome      = o,
+    cd_stat      = CD,
+    cd_p         = 2 * pnorm(-abs(CD)),
+    mean_rho     = mean(rho),
+    mean_abs_rho = mean(abs(rho)),
+    ar1_coef     = coef(ar)[["e_lag"]],
+    ar1_p        = 2 * pt(-abs(t_w), df = nN - 1)))
+}
+print(diag_resid)
+write.csv(diag_resid, file.path(OUT_DIR, "diag_residuals.csv"), row.names = FALSE)
