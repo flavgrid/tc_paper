@@ -23,6 +23,7 @@ elsewhere.
 | 1. Wind shocks | `R/01_wind/run_wind.R` (stages A, B, C + `fn-&-*.R`) | IBTrACS, Xu et al. tracks, shapefiles, GHS-POP | `est_inputs/panel_wind.csv`, `wind_catalog.csv` |
 | 2. Rain shocks + non-TC rain control | `R/02_rain/run_rain.R` (stages A–D + `fn-&-rain.R`) | IBTrACS, IMERG half-hourly, flood maps, shapefiles, GHS-POP | `est_inputs/panel_rain.csv`, `rain_catalog.csv`, `panel_control.RDS`, `catalog_control.csv` |
 | 3. fixest engine | `R/03_estimation/hdl_est.R`, `fd_est.R`, `event_checks.R` | `est_inputs/` | `output/paper/irf_rustic.pdf`, `IC_ov.pdf`, `figest_contrib.pdf`, `figest_contribf2.pdf`, `contrib_ev.pdf`, …; `output/estimation/` |
+| 3b. Sensitivity battery | `R/03_estimation/sens_battery.R` (+ `fn-&-sensitivity.R`) | `est_inputs/` | `output/estimation/sensitivity/` (leads, SEs, storm day, FE, sums, weighted measures, multiple testing) |
 | 4. Custom engine | `R/04_custom_engine/baseline_runs.R`, then `C_paper_outputs.R` | `est_inputs/` | `output/paper/tab_cl_food.tex`, `tab_fe_food.tex`, `fig_categories_h3.pdf`, `fig_app_food_all_cl.pdf`, … |
 | 5. Descriptives | `R/05_descriptives/run_descriptives.R` | raw data + outputs of stages 1–2 | `output/descriptives/` |
 
