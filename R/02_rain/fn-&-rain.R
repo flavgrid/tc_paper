@@ -240,3 +240,38 @@ mk_family <- function(name, label, family, joint = FALSE, eligible = TRUE)
   data.table(name = name, label = label, family = family,
              joint = joint, eligible = eligible)
 
+
+
+# -----------------------------------------------------------------------------
+# Input fingerprints, so the monthly caches of B and D are rebuilt only for
+# the months whose inputs changed (new tracks, Late -> Final IMERG files).
+# -----------------------------------------------------------------------------
+file_md5 <- function(f) if (file.exists(f)) unname(tools::md5sum(f)) else "none"
+
+#' One tag per month ("YYYY-MM") summarising which IMERG run each file of the
+#' month comes from (from data/raw/imerg_manifest.csv). Months downloaded
+#' before the manifest existed get "legacy".
+imerg_month_tags <- function(manifest = IMERG_MANIFEST) {
+  if (!file.exists(manifest)) return(data.table(ym = character(), imerg_tag = character()))
+  m <- fread(manifest, colClasses = "character")
+  m <- m[, .SD[.N], by = file]
+  m[, ym := paste0(substr(file, 7, 10), "-", substr(file, 11, 12))]
+  m[, .(imerg_tag = digest_chr(paste(sort(paste(file, run, bytes)), collapse = ";"))), by = ym]
+}
+
+digest_chr <- function(x) {
+  f <- tempfile(); on.exit(unlink(f))
+  writeLines(x, f); unname(tools::md5sum(f))
+}
+
+#' Read / write the per-month fingerprint table of a cache folder.
+read_month_inputs <- function(dir) {
+  f <- file.path(dir, "_month_inputs.csv")
+  if (file.exists(f)) fread(f, colClasses = "character") else
+    data.table(ym = character(), fingerprint = character())
+}
+write_month_inputs <- function(dir, ym_new, fingerprint) {
+  d <- read_month_inputs(dir)
+  d <- rbind(d[!d$ym %in% ym_new], data.table(ym = ym_new, fingerprint = fingerprint))
+  fwrite(d[order(ym)], file.path(dir, "_month_inputs.csv"))
+}

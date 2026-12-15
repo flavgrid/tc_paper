@@ -79,7 +79,7 @@ latex_irf_table(
 # so it is not a separate column. Nested ladder instead:
 #   (1) Region   (2) Region + Time   (3) Region x Month   (4) Region x Month + Time = baseline
 # ============================================================================
-SELECT_DATA <- 1; FP <- 1; FY <- 2000; LP <- 12; LY <- 2024
+SELECT_DATA <- 1; FP <- SAMPLE$FP; FY <- SAMPLE$FY; LP <- SAMPLE$LP; LY <- SAMPLE$LY   # config_data.R
 source(file.path(CODE_DIR, "03_estimation/A_setup.R"), local = new.env())  # list_df.RDS for headline data
 catalog   <- readRDS(file.path(OUT_DIR, "catalog.RDS"))
 prep_data <- readRDS(file.path(OUT_DIR, "list_df.RDS"))

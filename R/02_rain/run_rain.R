@@ -34,15 +34,16 @@ for (d in c(DIR_GEN, OUT_DIR, OUT_MGRID, EST_DIR, ALL_GRID))
   if (!dir.exists(d)) dir.create(d, recursive = TRUE)
 
 # -- inputs ------------------------------------------------------------------
-IBTRACS_CSV <- file.path(DIR_RAW, "best_track/ibtracs/ibtracs_all.csv")
+# IBTRACS_CSV is set in config.R from config_data.R (IBTrACS version)
 LAND_SHP    <- file.path(DIR_RAW, "shp/shapefile")
-IMERG_DIR   <- file.path(DIR_RAW, "imerg_recip")
+# IMERG_DIR and IMERG_MANIFEST are set in config.R
 POP_TMPL    <- file.path(DIR_RAW, "pop/ghs_pop_%d.tif")
 FLOOD_DIR   <- file.path(DIR_RAW, "flood")   # where 002_prepare_flood_raster.R writes its output
 
 
 # -- outputs -----------------------------------------------------------------
 BT_DATA             <- file.path(DIR_GEN, "bt_data_rain.csv")
+BT_DATA_PREV        <- file.path(DIR_GEN, "bt_data_rain_prev.csv")   # A's previous output, until B has used it
 GRID_RDS            <- file.path(OUT_DIR, "imerg_grid.RDS")   # written by B, read by C
 PANEL_CSV           <- file.path(EST_DIR, "panel_rain.csv")
 CATALOG_CSV         <- file.path(EST_DIR, "rain_catalog.csv")
@@ -69,7 +70,9 @@ RAIN_WINDOWS  <- c(6, 12, 24, 72)    # rolling-maximum windows, hours
 # boundary is complete. Set to 0 to reproduce the old truncating behaviour.
 WARMUP_H <- max(RAIN_WINDOWS)
 
-# FALSE = keep monthly grids already on disk and only build the missing ones.
+# FALSE = keep monthly grids already on disk and only build the missing ones,
+#         plus the months whose tracks or IMERG files changed (B and D keep a
+#         fingerprint of each month's inputs in _month_inputs.csv).
 # TRUE  = rebuild every month. Set TRUE after changing RADIUS_KM, RAIN_WINDOWS,
 #         or WARMUP_H, since those change the grids themselves.
 REBUILD_ALL_MONTHS <- FALSE
@@ -86,7 +89,7 @@ stopifnot(THR_WINDOW_H %in% RAIN_WINDOWS)
 WEIGHT_LABELS <- c("AREA", "POP", "HUB")
 FLOOD_IN <- TRUE
 
-FP <- 1; FY <- 2000; LP <- 12; LY <- 2024 
+FP <- SAMPLE$FP; FY <- SAMPLE$FY; LP <- SAMPLE$LP; LY <- SAMPLE$LY   # config_data.R
 
 POP_EPOCHS <-  seq(2000,2020, by = 5)
 TIME_VAR   <- list("POP"    = POP_EPOCHS,
@@ -144,7 +147,8 @@ run_stage <- function(stage, script, outputs, params) {
 run_stage(
   "A", "A_best_track_rain.R",
   outputs = BT_DATA,
-  params  = list(ibtracs = IBTRACS_CSV, land = LAND_SHP, imerg = IMERG_DIR,
+  params  = list(ibtracs = IBTRACS_CSV, ibtracs_md5 = unname(tools::md5sum(IBTRACS_CSV)),
+                 land = LAND_SHP, imerg = IMERG_DIR, imerg_files = file_md5(IMERG_MANIFEST),
                  box = BASIN_BOX, keep_near_km = KEEP_NEAR_KM,
                  years = c(FY,LY))
 )
@@ -155,7 +159,9 @@ run_stage(
   params  = list(radius_km = RADIUS_KM,
                  windows = RAIN_WINDOWS, warmup_h = WARMUP_H,
                  n_months = uniqueN(fread(BT_DATA)$ym),
-                 months_range = range(fread(BT_DATA)$ym))
+                 months_range = range(fread(BT_DATA)$ym),
+                 tracks = unname(tools::md5sum(BT_DATA)),     # new IBTrACS -> B looks again
+                 imerg = file_md5(IMERG_MANIFEST))            # new IMERG files -> idem
 )
 
 run_stage(
@@ -175,7 +181,8 @@ run_stage(
   params  = list(time_var = TIME_VAR, weight = WEIGHT_LABELS,
                  flood_in = FLOOD_IN, hub = HUBS, years = c(FY, LY),
                  region = REGION, ret_period = RETURN_PERIOD,
-                 imerg = IMERG_DIR)
+                 imerg = IMERG_DIR, imerg_files = file_md5(IMERG_MANIFEST),
+                 n_imerg = length(list.files(IMERG_DIR, pattern = "\\.nc4$")))
 )
 
 

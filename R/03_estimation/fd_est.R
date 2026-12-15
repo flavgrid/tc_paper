@@ -27,7 +27,7 @@ OUT_DIR <- OUT_EST                                     # used by A_setup.R
 # 1. DATA
 # ============================================================================
 SELECT_DATA <- 2
-FP <- 1; FY <- 2000; LP <- 12; LY <- 2024
+FP <- SAMPLE$FP; FY <- SAMPLE$FY; LP <- SAMPLE$LP; LY <- SAMPLE$LY   # config_data.R
 P  <- 12
 H  <- 3                               # horizon of the event decomposition
 

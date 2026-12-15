@@ -115,5 +115,8 @@ matched[, ym := format(date, "%Y-%m")]
 setorder(matched, date, id)
 
 cat(sprintf("Months with TC activity: %d\n", uniqueN(matched$ym)))
+# Keep the previous tracks until B has compared them month by month (B deletes
+# the copy once it is done), so months whose tracks moved get rebuilt.
+if (file.exists(BT_DATA) && !file.exists(BT_DATA_PREV)) file.copy(BT_DATA, BT_DATA_PREV)
 fwrite(matched, BT_DATA)
 cat("Saved:", BT_DATA, "\n")

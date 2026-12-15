@@ -26,7 +26,7 @@ OUT_DIR <- OUT_EST                                     # used by A_setup.R
 # 1. DATA
 # ============================================================================
 SELECT_DATA <- 1                      # 1 = headline + divisions, 2 = food + subgroups
-FP <- 1; FY <- 2000; LP <- 12; LY <- 2024
+FP <- SAMPLE$FP; FY <- SAMPLE$FY; LP <- SAMPLE$LP; LY <- SAMPLE$LY   # config_data.R
 P  <- 12                              # lags 0..P
 H  <- 3                               # horizon for the single-horizon figures
 

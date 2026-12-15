@@ -73,9 +73,51 @@ N_RING <- as.integer(RAIN_WINDOWS / DT_H)          # frames per window
 # -----------------------------------------------------------------------------
 months <- sort(unique(matched$ym))
 
+# -----------------------------------------------------------------------------
+# Which months to (re)build. A month's fingerprint = its track positions,
+# warm-up hours included, the stage parameters, and the IMERG run (Final/Late)
+# of its files and of the month before. A grid is rebuilt when it is missing
+# or its fingerprint changed; grids of months that no longer have TC activity
+# are deleted.
+# -----------------------------------------------------------------------------
+tags <- imerg_month_tags()
+prev_month <- function(ym) format(seq(as.Date(paste0(ym, "-01")), by = "-1 month", length.out = 2)[2], "%Y-%m")
+track_fp <- function(tr, ym) {
+  m_start <- as.POSIXct(paste0(ym, "-01 00:00:00"), tz = "UTC")
+  m_end   <- seq(m_start, by = "1 month", length.out = 2)[2]
+  r <- tr[date >= m_start - WARMUP_H * 3600 & date < m_end]
+  digest_chr(c(paste(format(r$date, "%Y%m%d%H%M"), r$id, round(r$lat, 4), round(r$lon, 4)),
+               RADIUS_KM, RAIN_WINDOWS, WARMUP_H))
+}
+month_fp <- function(m) {
+  it <- paste(sort(tags$imerg_tag[tags$ym %in% c(m, prev_month(m))]), collapse = "|")
+  paste(track_fp(matched, m), if (nzchar(it)) it else "legacy", sep = "/")
+}
+stored <- read_month_inputs(OUT_MGRID)
+prev <- if (file.exists(BT_DATA_PREV)) {
+  p <- fread(BT_DATA_PREV); p[, date := as.POSIXct(date, tz = "UTC")]; p
+} else NULL
+
+orphans <- setdiff(sub("^precip_(.*)\\.rds$", "\\1", list.files(OUT_MGRID, pattern = "^precip_.*\\.rds$")), months)
+if (length(orphans)) {
+  cat("Months without TC activity any more, grids removed:", paste(orphans, collapse = ", "), "\n")
+  unlink(file.path(OUT_MGRID, sprintf("precip_%s.rds", orphans)))
+}
+
 for (this_ym in months) {
   out_f <- file.path(OUT_MGRID, sprintf("precip_%s.rds", this_ym))
-  if (file.exists(out_f) && !REBUILD_ALL_MONTHS) next
+  fp    <- month_fp(this_ym)
+  old   <- stored[ym == this_ym, fingerprint]
+  if (!REBUILD_ALL_MONTHS) {
+    if (length(old) && identical(old, fp)) next                    # unchanged (grid or known empty)
+    if (!length(old) && file.exists(out_f)) {                      # grid built before fingerprints
+      if (is.null(prev) || identical(track_fp(prev, this_ym), track_fp(matched, this_ym))) {
+        write_month_inputs(OUT_MGRID, this_ym, fp); next
+      }
+    }
+  }
+  cat(sprintf("\n[B] %s: %s\n", this_ym,
+              if (!length(old) && !file.exists(out_f)) "new month" else "inputs changed, rebuilding"))
   
   m_start  <- as.POSIXct(paste0(this_ym, "-01 00:00:00"), tz = "UTC")
   m_end    <- seq(m_start, by = "1 month", length.out = 2)[2] - 30 * 60
@@ -129,7 +171,12 @@ for (this_ym in months) {
   
   # --- sparsify and save ----------------------------------------------------
   idx <- which(accum > 0)
-  if (!length(idx)) { cat("  no attributed rain, month skipped\n"); next }
+  if (!length(idx)) {
+    cat("  no attributed rain, month skipped\n")
+    if (file.exists(out_f)) unlink(out_f)
+    write_month_inputs(OUT_MGRID, this_ym, fp)
+    next
+  }
   
   saveRDS(list(
     ym       = this_ym,
@@ -140,9 +187,11 @@ for (this_ym in months) {
     n_frames = sum(timeline >= m_start)
   ), out_f)
   
+  write_month_inputs(OUT_MGRID, this_ym, fp)
   cat(sprintf("  saved: %d wet cells (%.1f%% of grid)\n",
               length(idx), 100 * length(idx) / (nlat * nlon)))
 }
+if (file.exists(BT_DATA_PREV)) unlink(BT_DATA_PREV)   # compared, no longer needed
 
 cat(sprintf("\nMonthly grids: %d on disk, %d months with TC activity\n",
             length(list.files(OUT_MGRID, pattern = "\\.rds$")), length(months)))

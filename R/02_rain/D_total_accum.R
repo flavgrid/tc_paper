@@ -48,11 +48,32 @@ months  <- cal_make(FY, LY, FP, LP, idp = 1)$caldsm
 m_start <- as.POSIXct(sprintf("%04d-%02d-01 00:00:00", months[, 1], months[, 2]), tz = "UTC")
 m_end   <- c(m_start[-1], seq(m_start[length(m_start)], by = "1 month", length.out = 2)[2]) - 30 * 60
 
+# A month is recomputed when its grid is missing, was built from an incomplete
+# set of files, or its IMERG files changed (Late -> Final, see DL_imerg.R).
+tags    <- imerg_month_tags()
+n_files <- files[, .N, by = .(ym = format(datetime, "%Y-%m"))]
+stored  <- read_month_inputs(ALL_GRID)
+month_fp <- function(m) paste(tags$imerg_tag[tags$ym == m][1] %||% "legacy",
+                              n_files$N[n_files$ym == m][1] %||% 0L, sep = "/")
+`%||%` <- function(a, b) if (length(a) == 0 || is.na(a)) b else a
+
 n_miss <- 0L
 for (nid in 1:nrow(months)) {
   ym <- sprintf("%04d%02d", months[nid, 1], months[nid, 2])
+  ym_dash <- sprintf("%04d-%02d", months[nid, 1], months[nid, 2])
   out_f <- file.path(ALL_GRID, sprintf("precip_%s.rds", ym))
-  if (file.exists(out_f)) next
+  fp  <- month_fp(ym_dash)
+  old <- stored[ym == ym_dash, fingerprint]
+  if (file.exists(out_f)) {
+    if (length(old) && identical(old, fp)) next
+    if (!length(old)) {                                   # built before fingerprints
+      g <- readRDS(out_f)
+      if (g$n_read == g$n_expected && !nrow(tags[tags$ym == ym_dash])) {
+        write_month_inputs(ALL_GRID, ym_dash, fp); next
+      }
+    }
+    cat(sprintf("[D] %s: inputs changed or incomplete, rebuilding\n", ym_dash))
+  }
   n_read <- 0L
   
   nid_start  <- m_start[nid]
@@ -79,6 +100,7 @@ for (nid in 1:nrow(months)) {
     n_read   = n_read,
     n_expected = length(timeline)
   ), out_f)
+  write_month_inputs(ALL_GRID, ym_dash, fp)
   cat(sprintf("%s done — %d/%d frames, %.0f mm mean accum\n",
               ym, n_read, length(timeline), mean(accum)))
 }

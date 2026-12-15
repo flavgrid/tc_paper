@@ -28,7 +28,7 @@ for (d in c(DIR_GEN, OUT_DIR, EST_DIR))
   if (!dir.exists(d)) dir.create(d, recursive = TRUE)
 
 # -- inputs (stage A) --------------------------------------------------------
-IBTRACS_CSV <- file.path(DIR_RAW, "best_track/ibtracs/ibtracs_all.csv")
+# IBTRACS_CSV is set in config.R from config_data.R (IBTrACS version)
 XU_CSV      <- file.path(DIR_RAW, "best_track/xuetal/Xu et al Western Pacific.csv")
 LAND_SHP    <- file.path(DIR_RAW, "shp/shapefile")          # for dist-to-land
 POP_TMPL    <- file.path(DIR_RAW, "pop/ghs_pop_%d.tif")
@@ -83,7 +83,7 @@ stopifnot(THR %in% THR_GRID)
 # -- weights labels vector ---------------------------------------------------
 WEIGHT_LABELS <- c("AREA", "POP", "HUB")
 
-FP <- 1; FY <- 2000; LP <- 12; LY <- 2024 
+FP <- SAMPLE$FP; FY <- SAMPLE$FY; LP <- SAMPLE$LP; LY <- SAMPLE$LY   # config_data.R
 
 POP_EPOCHS <-  seq(2000,2020, by = 5)
 TIME_VAR   <- list("POP"    = POP_EPOCHS)
@@ -149,7 +149,8 @@ source(file.path(DIR_FILES, "fn-&-weights.R"))
 run_stage(
   "A", "A_best_track_wind.R",
   outputs = BT_DATA,
-  params  = list(ibtracs = IBTRACS_CSV, xu = XU_CSV, land = LAND_SHP,
+  params  = list(ibtracs = IBTRACS_CSV, ibtracs_md5 = unname(tools::md5sum(IBTRACS_CSV)),
+                 xu = XU_CSV, land = LAND_SHP,
                  passr34 = passr34, passrm = passrm, dt_h = DT_HOURS)
 )
 
@@ -160,7 +161,8 @@ run_stage(
                  prefer_ck22 = PREFER_CK22, bias_adjust = BIAS_ADJUST,
                  region_dist_km = REGION_DIST_KM, land_friction = LAND_FRICTION,
                  tau = TAU, rmax_tau = RMAX_TAU,
-                 wind_10min = WIND_10MIN, gust_factor = GUST_FACTOR)
+                 wind_10min = WIND_10MIN, gust_factor = GUST_FACTOR,
+                 tracks = unname(tools::md5sum(BT_DATA)))   # new IBTrACS -> rerun
 )
 
 run_stage(

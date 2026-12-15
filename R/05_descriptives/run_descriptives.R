@@ -38,7 +38,7 @@ FIG_DIR   <- file.path(ROOT, "output/descriptives")
 DATA_DIR  <- file.path(FIG_DIR, "data")
 for (d in c(FIG_DIR, DATA_DIR)) if (!dir.exists(d)) dir.create(d, recursive = TRUE)
 
-IBTRACS_CSV <- file.path(DIR_RAW, "best_track/ibtracs/ibtracs_all.csv")
+# IBTRACS_CSV is set in config.R (IBTrACS version in config_data.R)
 PH_SHP      <- file.path(DIR_RAW, "shp/shp cut")      # Philippine borders
 PH_FIELD    <- "shape1"                                # region name in the shapefile
 
@@ -57,7 +57,7 @@ RAIN_MGRID    <- file.path(ROOT, "output/rain_field/monthly_grids")   # monthly 
 # ============================================================================
 # DATA (A_track_density.R)
 # ============================================================================
-FY <- 2000; LY <- 2024
+FY <- SAMPLE$FY; LY <- SAMPLE$LY   # config_data.R
 
 # Philippine Area of Responsibility (lon, lat), closed ring.
 # Only storms with at least one best-track fix inside it are used.

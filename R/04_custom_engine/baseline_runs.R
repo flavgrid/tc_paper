@@ -21,7 +21,7 @@ source(file.path(R_DIR, "fn-&-build_design.R"))
 source(file.path(R_DIR, "fn-&-run_spec.R"))
 
 SELECT_DATA <- 1                       # headline + divisions (+ cat_1_1)
-FP <- 1; FY <- 2000; LP <- 12; LY <- 2024
+FP <- SAMPLE$FP; FY <- SAMPLE$FY; LP <- SAMPLE$LP; LY <- SAMPLE$LY   # config_data.R
 
 source(file.path(CODE_DIR, "03_estimation/A_setup.R"), local = new.env())
 catalog   <- readRDS(file.path(OUT_DIR, "catalog.RDS"))

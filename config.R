@@ -19,3 +19,12 @@ OUT_EST   <- file.path(ROOT, "output/estimation")
 OUT_PAPER <- file.path(ROOT, "output/paper")    # figures and tables used in the paper
 
 for (d in c(OUT_EST, OUT_PAPER)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+
+# Data vintage (sample end, IBTrACS version, CPI geography, IMERG settings)
+source(file.path(ROOT, "config_data.R"))
+
+# Raw inputs whose names depend on the data vintage
+IBTRACS_CSV    <- file.path(DIR_RAW, "best_track/ibtracs",
+                            sprintf("ibtracs.%s.list.%s.csv", IBTRACS$subset, IBTRACS$version))
+IMERG_DIR      <- file.path(DIR_RAW, "imerg_recip")          # IMERG_YYYYMMDD_HHMMSS.nc4
+IMERG_MANIFEST <- file.path(DIR_RAW, "imerg_manifest.csv")   # run (final/late) of each file
